@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+@font-face {
+  font-family: "Pelak";
+  src:
+    local("Pelak"),
+    url("/fonts/Pelak-Medium.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+  font-family: "Pelak";
+  src:
+    local("Pelak"),
+    url("/fonts/Pelak-Bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+  font-family: "Pelak";
+  src:
+    local("Pelak"),
+    url("/fonts/Pelak-ExtraBold.woff") format("woff");
+    font-weight: 800;
+    font-style: normal;
+}
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-Thin.woff") format("woff");
+    font-weight: 100;
+    font-style: normal;
+}
+/* Light */
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-light.woff") format("woff");
+    font-weight: 300;
+    font-style: normal;
+}
+
+
+/* Medium */
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-Medium.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+}
+
+
+/* Bold */
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-Bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+}
+
+
+
+/* Extra Bold */
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-ExtraBold.woff") format("woff");
+    font-weight: 800;
+    font-style: normal;
+}
+
+/* Black */
+@font-face {
+  font-family: "PelakFA";
+  src:
+    local("PelakFA"),
+    url("/fonts/PelakFA-Black.woff") format("woff");
+    font-weight: 900;
+    font-style: normal;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "PelakFA";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+  }
+}
