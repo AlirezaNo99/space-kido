@@ -12,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "سرزمین پاد اکتیو",
-  description: "مسابقه پاد اکتیو",
+  title: "SPACE KIDO",
+  description: "Space Adventure Awaits!",
 };
 
 export default function RootLayout({ children }) {
