@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function LeaderboardPage() {
   const [scores, setScores] = useState([]);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function LeaderboardPage() {
       } catch (err) {
         console.error("Failed to load leaderboard:", err);
       } finally {
-        setLoading(false); 
+        setLoading(false);
       }
     };
 
@@ -28,7 +28,7 @@ export default function LeaderboardPage() {
     <div
       style={{
         height: '100vh',
-        backgroundImage: `url("/img/bg.png")`,
+        backgroundImage: `url("/img/bg.jpg")`,
         backgroundSize: 'cover',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
@@ -93,14 +93,14 @@ export default function LeaderboardPage() {
                 <span>زمان باقی مانده (ثانیه)</span>
                 <span>امتیاز</span>
               </li>
-              {scores&&scores.length>0&&scores.map((item, index) => (
+              {scores && scores.length > 0 && scores.map((item, index) => (
                 <li
                   key={item.id}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     padding: '10px 15px',
-                    borderBottom: index+1 !== scores.length ? '1px solid #eee':"",
+                    borderBottom: index + 1 !== scores.length ? '1px solid #eee' : "",
                     fontSize: '12px',
                     backgroundColor: index < 3 ? '#f0f8ff' : 'transparent',
                   }}

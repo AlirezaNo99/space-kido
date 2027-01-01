@@ -8,15 +8,18 @@ export default function Home() {
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAACXBIWXMAAAsTAAALEwEAmpwYAAABM0lEQVR4nO3WPS8FQRSA4UejUFEQhY9OofArXKH1C/wK1AqlSk2ic1sVbkWEoPEVDQUSUSl8FBpXNjlXNptLY3cS4U1OJjOb7Jszc2bP8s8vZBgNvGAbQ6nEDTRzsZVK/FwQP6USb5eV8V7hRVmcYxQjWMcj7jAVZ7wVmW/+5Ix3C9IVdGEGr4VntyqkC6ttdiGLm6qkfTj5QvqO6aqkZyF5aCNeqELai9MQXGKpIL2PIyidoxCcRebFSr/CLMbKFu/jOKTi+jS/iAvUVMT1N+JWbMSdLpVam6zX0I25aBDNGOfRWaa8B4s5STNqIZMMoJ5bP1AB/VjGW0iyDFuMx+f1EB1VyDMmcts7KDH1kGdjUgZy/XgytXwu1zqT0hlVnBXUP9+yF38dqeafZIs7Cef+Fh8tIJK6OpKR4wAAAABJRU5ErkJggg==";
 
   const rightIcon =
-"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA2ElEQVR4nO3ZOwrCUBRF0T0BcQJi69AEG7UyoBOyiDPzX2lzRYhgkSIGeXnJOQtunbuTFPmAmZmZmZnZAIyqkbAAntWsEXAG4msKBi5qZodYcAw5OtSiQy061KJDLTrUoiNl9BQogXuLA3c5RdvYUwbLJ4suM1g6afQtg4WTRseAZqUW/GjyPt31kg6m/UlYNrmlrxlcmX/MhoYOSrFvM+CoEvsxAfbARSE2F7/Gbum5UIpFLRa1WNRiUYtFLRa1WGo+M/X6oaKJudrv0rdxNWZmZmZmZiT1Avbp6yAFGHJKAAAAAElFTkSuQmCC";  const leftIcon =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA2ElEQVR4nO3ZOwrCUBRF0T0BcQJi69AEG7UyoBOyiDPzX2lzRYhgkSIGeXnJOQtunbuTFPmAmZmZmZnZAIyqkbAAntWsEXAG4msKBi5qZodYcAw5OtSiQy061KJDLTrUoiNl9BQogXuLA3c5RdvYUwbLJ4suM1g6afQtg4WTRseAZqUW/GjyPt31kg6m/UlYNrmlrxlcmX/MhoYOSrFvM+CoEvsxAfbARSE2F7/Gbum5UIpFLRa1WNRiUYtFLRa1WGo+M/X6oaKJudrv0rdxNWZmZmZmZiT1Avbp6yAFGHJKAAAAAElFTkSuQmCC";
+  const leftIcon =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAhklEQVR4nO2WOwqAMBAFBz8XEJKb6aktRFt7LfUEsQkiaCrJruAOvCLVQMK+DRjGXymAWlrqgQGYgVJK6oARCDGNhjRIiN2DNLvYJaRZxR6YEtK3WYFOWhpi9qfJ6DNLQ+q51MRe4Kq3VAnllC9A+7lxUi0Q1cpUXRKqa/H6EajOk2EY3DkANGS6e2z3DR0AAAAASUVORK5CYII=";
 
   const canvasRef = useRef(null);
+  const gameFinishedRef = useRef(false);
+  const endingRef = useRef(null);
 
   const router = useRouter();
 
-  const [countdown, setCountdown] = useState(70); 
-  const countdownRef = useRef(countdown); 
+  const [countdown, setCountdown] = useState(70);
+  const countdownRef = useRef(countdown);
 
   countdownRef.current = countdown;
 
@@ -24,24 +27,26 @@ export default function Home() {
   const setScore = useScoreStore((state) => state.setScore);
   const setTimeRemaining = useScoreStore((state) => state.setTime);
   const setGameOverReason = useScoreStore((state) => state.setReason);
-  const submitScore = async (score, reason = "unknown", time = 0) => {
-    debugger
+  const submitScore = (score, reason = "unknown", time = 0) => {
+    if (gameFinishedRef.current) return;
+    gameFinishedRef.current = true;
+    endingRef.current = { reason, startedAt: performance.now() };
     setScore(score);
     setGameOverReason(reason);
     setTimeRemaining(time);
-    // send `reason` and `time` if you save them elsewhere
-    router.push("/pages/gameOver");
   };
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const c = canvas.getContext("2d");
+    if (!c) return;
+    gameFinishedRef.current = false;
+    endingRef.current = null;
 
-    // ——— Keep fixed game resolution for JS logic ———
     canvas.width = 1024;
     canvas.height = 576;
 
-    // ——— Responsive CSS-only scaling ———
     function resizeCanvas() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -58,7 +63,6 @@ export default function Home() {
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // ——— Your original game code below ———
     const platImg = "/img/platform.png";
     const platTallImg = "/img/platformSmallTall.png";
     const hills = "/img/hills.png";
@@ -66,7 +70,7 @@ export default function Home() {
     const spriteRunRight = "/img/spriteRunRight.png";
     const spriteStandLeft = "/img/spriteStandLeft.png";
     const spriteStandRight = "/img/spriteStandRight.png";
-    const background = "/img/background.png";
+    const background = "/img/background.jpg";
     const pod = "/img/pod.png";
     const dwtrapImage = "/img/trap.png";
     const dwtrap2Image = "/img/trap-2.png";
@@ -103,7 +107,7 @@ export default function Home() {
         };
         this.currentSprite = this.sprites.stand.right;
         this.currentCropWidth = 177;
-        this.jumpCount = 0; // Track number of jumps
+        this.jumpCount = 0;
       }
       draw() {
         c.drawImage(
@@ -115,7 +119,7 @@ export default function Home() {
           this.position.x,
           this.position.y,
           this.width,
-          this.height
+          this.height,
         );
       }
       update() {
@@ -186,7 +190,7 @@ export default function Home() {
             -this.radius,
             -this.radius,
             this.radius * 2,
-            this.radius * 2
+            this.radius * 2,
           );
           c.restore();
         } else {
@@ -227,14 +231,14 @@ export default function Home() {
           this.position.x,
           this.position.y,
           this.width,
-          this.height
+          this.height,
         );
       }
       update() {
         this.draw();
       }
       isCollected(player) {
-        const buffer = 20; // smaller hit zone
+        const buffer = 20;
         return (
           !this.collected &&
           player.position.x < this.position.x + this.width - buffer &&
@@ -272,10 +276,8 @@ export default function Home() {
       player = new Player();
       platforms = [
         new Platform({
-          x:
-            platformImage.width * 4 +
-            320 ,
-          y: 290,
+          x: platformImage.width * 4 + 320,
+          y: 355,
           image: platformTallImage,
         }),
         new Platform({ x: -1, y: 470, image: platformImage }),
@@ -331,12 +333,12 @@ export default function Home() {
         }),
         new Platform({
           x: platformImage.width * 12 + 550,
-          y: 160,
+          y: 230,
           image: platformTallImage,
         }),
         new Platform({
           x: platformImage.width * 13 + 140,
-          y: 160,
+          y: 230,
           image: platformTallImage,
         }),
 
@@ -490,7 +492,7 @@ export default function Home() {
         }),
         new Platform({
           x: platformImage.width * 34,
-          y: 280,
+          y: 345,
           image: platformTallImage,
         }),
         new Platform({
@@ -512,7 +514,8 @@ export default function Home() {
           x: platformImage.width * 38 - 30,
           y: 470,
           image: platformImage,
-        }), new Platform({
+        }),
+        new Platform({
           x: platformImage.width * 39 - 32,
           y: 470,
           image: platformImage,
@@ -599,7 +602,6 @@ export default function Home() {
         new Trap({ x: platformImage.width * 15, y: 400, image: trapImg }),
         new Trap({ x: platformImage.width * 15, y: 340, image: trapImg2 }),
 
-
         new Trap({
           x: platformImage.width * 17 - 200,
           y: 400,
@@ -665,7 +667,6 @@ export default function Home() {
           y: 340,
           image: trapImg2,
         }),
-
       ];
       coins = [
         new Coin({ x: 400, y: 400 }),
@@ -967,46 +968,6 @@ export default function Home() {
           x: platformImage.width * 37 + 100,
           y: 400,
         }),
-        // new Coin({
-        //   x: platformImage.width * 38 + 100,
-        //   y: 210,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 38 + 200,
-        //   y: 210,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 38 + 400,
-        //   y: 200,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 39,
-        //   y: 200,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 39 + 100,
-        //   y: 200,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 39 + 200,
-        //   y: 200,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 39 + 300,
-        //   y: 200,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 39 + 400,
-        //   y: 100,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 40,
-        //   y: 100,
-        // }),
-        // new Coin({
-        //   x: platformImage.width * 40 + 100,
-        //   y: 100,
-        // }),
         new Coin({
           x: platformImage.width * 41,
           y: 400,
@@ -1105,17 +1066,105 @@ export default function Home() {
     }
     let animationId;
     platformImage.onload = () => {
+      function drawEndingAnimation(ending, now) {
+        const duration = 1450;
+        const progress = Math.min((now - ending.startedAt) / duration, 1);
+        const isWin = ending.reason === "win";
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const flash = Math.max(0, 1 - progress * 2.8);
+        const pulse = 1 + Math.sin(progress * Math.PI * 8) * 0.035;
+
+        c.save();
+        c.fillStyle = isWin
+          ? `rgba(22, 38, 93, ${0.22 + progress * 0.62})`
+          : `rgba(18, 12, 49, ${0.28 + progress * 0.62})`;
+        c.fillRect(0, 0, canvas.width, canvas.height);
+
+        c.globalAlpha = 0.9 - progress * 0.35;
+        c.strokeStyle = isWin ? "#35D9E8" : "#D94BCB";
+        c.lineWidth = 8 - progress * 3;
+        c.beginPath();
+        c.arc(centerX, centerY, 35 + easeOut * 260, 0, Math.PI * 2);
+        c.stroke();
+
+        c.globalAlpha = 0.8;
+        for (let i = 0; i < 24; i += 1) {
+          const angle = (Math.PI * 2 * i) / 24 + progress * 1.8;
+          const distance = 55 + easeOut * (150 + (i % 4) * 24);
+          const x = centerX + Math.cos(angle) * distance;
+          const y = centerY + Math.sin(angle) * distance;
+          const size = 3 + (i % 3) * 2;
+          c.fillStyle = isWin
+            ? ["#FFD65A", "#35D9E8", "#FFFFFF"][i % 3]
+            : ["#D94BCB", "#35D9E8", "#FFFFFF"][i % 3];
+          c.beginPath();
+          c.arc(x, y, size * (1 - progress * 0.25), 0, Math.PI * 2);
+          c.fill();
+        }
+
+        if (flash > 0) {
+          c.globalAlpha = flash * 0.55;
+          c.fillStyle = isWin ? "#BDFBFF" : "#F4D8FF";
+          c.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        c.globalAlpha = Math.min(progress * 2.5, 1);
+        c.translate(centerX, centerY);
+        c.scale(pulse, pulse);
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.lineJoin = "round";
+        c.font = "800 58px 'Baloo 2', sans-serif";
+        c.lineWidth = 8;
+        c.strokeStyle = "#19265D";
+        c.fillStyle = isWin ? "#FFD65A" : "#FFFFFF";
+        const title = isWin ? "MISSION COMPLETE!" : "GAME OVER";
+        c.strokeText(title, 0, -8);
+        c.fillText(title, 0, -8);
+
+        c.font = "700 23px 'Nunito', sans-serif";
+        c.lineWidth = 4;
+        c.fillStyle = "#FFFFFF";
+        c.strokeText(
+          isWin ? "Great work, space explorer!" : "Your next adventure awaits",
+          0,
+          43,
+        );
+        c.fillText(
+          isWin ? "Great work, space explorer!" : "Your next adventure awaits",
+          0,
+          43,
+        );
+        c.restore();
+
+        if (progress >= 1) {
+          router.push("/pages/gameOver");
+          return true;
+        }
+        return false;
+      }
+
       function animate() {
         animationId = requestAnimationFrame(animate);
-        if (countdownRef.current <= 0) {
-          debugger
-          submitScore(score, "timeout", 0);
-          cancelAnimationFrame(animationId);
+
+        if (endingRef.current) {
+          const finished = drawEndingAnimation(
+            endingRef.current,
+            performance.now(),
+          );
+          if (finished) cancelAnimationFrame(animationId);
           return;
         }
-        if (scrollOffset > platformImage.width *49 + 300) {
-          submitScore(score, "win", countdownRef.current);     
-          cancelAnimationFrame(animationId);
+
+        if (countdownRef.current <= 0) {
+          submitScore(score, "timeout", 0);
+          return;
+        }
+        if (scrollOffset > platformImage.width * 49 + 300) {
+          submitScore(score, "win", countdownRef.current);
+          return;
         }
 
         c.fillStyle = "white";
@@ -1134,10 +1183,11 @@ export default function Home() {
           if (trap.isCollected(player)) {
             trap.collected = true;
             submitScore(score, "trap", countdownRef.current);
-            cancelAnimationFrame(animationId);
             return;
           }
         });
+
+        if (endingRef.current) return;
 
         coins.forEach((coin) => {
           coin.update();
@@ -1147,15 +1197,85 @@ export default function Home() {
           }
         });
 
-        c.fillStyle = "white";
-        c.font = "20px Arial";
-        c.fillText("امتیاز: " + score, canvas.width - 100, 40);
-        c.fillStyle = "white";
-        c.font = "24px Arial";
-        c.fillText(`⏱ ${countdownRef.current}`, 20, 40);
+        const elapsed = performance.now() / 1000;
+
+        function drawHUD(context, gameCanvas, currentScore, timeLeft) {
+          context.save();
+          context.textBaseline = "middle";
+          context.font = "800 27px 'Baloo 2', sans-serif";
+          context.lineWidth = 4;
+          context.strokeStyle = "#19265D";
+          context.fillStyle = "#FFFFFF";
+          context.lineJoin = "round";
+
+          const scoreX = gameCanvas.width - 105;
+          const scoreY = 40;
+          const scoreRotation = Math.sin(elapsed * 2.2) * 0.22;
+          const scoreScale = 1 + Math.sin(elapsed * 3) * 0.06;
+
+          if (podImgLoaded) {
+            context.save();
+            context.translate(scoreX, scoreY);
+            context.rotate(scoreRotation);
+            context.scale(scoreScale, scoreScale);
+            context.drawImage(podImg, -19, -19, 38, 38);
+            context.restore();
+          }
+
+          context.textAlign = "right";
+          context.strokeText(
+            String(currentScore),
+            gameCanvas.width - 25,
+            scoreY,
+          );
+          context.fillText(String(currentScore), gameCanvas.width - 25, scoreY);
+
+          const timerX = 39;
+          const timerY = 40;
+          const timerPulse = 1 + Math.sin(elapsed * 5) * 0.05;
+
+          context.save();
+          context.translate(timerX, timerY);
+          context.scale(timerPulse, timerPulse);
+          context.fillStyle = "#FFD65A";
+          context.strokeStyle = "#19265D";
+          context.lineWidth = 3;
+          context.beginPath();
+          context.roundRect(-7, -23, 14, 7, 3);
+          context.fill();
+          context.stroke();
+
+          context.fillStyle = "#35D9E8";
+          context.beginPath();
+          context.arc(0, 0, 17, 0, Math.PI * 2);
+          context.fill();
+          context.stroke();
+
+          context.rotate(elapsed * 2.5);
+          context.beginPath();
+          context.moveTo(0, 2);
+          context.lineTo(0, -11);
+          context.strokeStyle = "#19265D";
+          context.lineWidth = 3;
+          context.lineCap = "round";
+          context.stroke();
+
+          context.beginPath();
+          context.arc(0, 0, 2.5, 0, Math.PI * 2);
+          context.fillStyle = "#19265D";
+          context.fill();
+          context.restore();
+
+          context.textAlign = "left";
+          context.font = "800 27px 'Baloo 2', sans-serif";
+          context.strokeText(String(timeLeft), 66, timerY);
+          context.fillText(String(timeLeft), 66, timerY);
+          context.restore();
+        }
+
+        drawHUD(c, canvas, score, countdownRef.current);
         player.update();
 
-        // Movement logic
         if (keys.right.pressed && player.position.x < 400) {
           player.velocity.x = player.speed;
         } else if (
@@ -1168,7 +1288,7 @@ export default function Home() {
           if (keys.right.pressed) {
             scrollOffset += player.speed;
             platforms.forEach(
-              (platform) => (platform.position.x -= player.speed)
+              (platform) => (platform.position.x -= player.speed),
             );
             traps.forEach((trap) => (trap.position.x -= player.speed));
             genericObjects.forEach((genericObject) => {
@@ -1180,7 +1300,7 @@ export default function Home() {
           } else if (keys.left.pressed && scrollOffset > 0) {
             scrollOffset -= player.speed;
             platforms.forEach(
-              (platform) => (platform.position.x += player.speed)
+              (platform) => (platform.position.x += player.speed),
             );
             traps.forEach((trap) => (trap.position.x += player.speed));
             genericObjects.forEach((genericObject) => {
@@ -1192,21 +1312,19 @@ export default function Home() {
           }
         }
 
-        // Collision detection
         platforms.forEach((platform) => {
           if (
             player.position.y + player.height <= platform.position.y &&
             player.position.y + player.height + player.velocity.y >=
-            platform.position.y &&
+              platform.position.y &&
             player.position.x + player.width >= platform.position.x &&
             player.position.x <= platform.position.x + platform.width
           ) {
             player.velocity.y = 0;
-            player.jumpCount = 0; // Reset jump count when landing on a platform
+            player.jumpCount = 0;
           }
         });
 
-        // sprite switching
         if (
           keys.right.pressed &&
           lastKey === "right" &&
@@ -1242,34 +1360,28 @@ export default function Home() {
           player.width = player.sprites.stand.width;
         }
 
-    
-       
         if (player.position.y > canvas.height) {
           submitScore(score, "fell", countdownRef.current);
-          cancelAnimationFrame(animationId);
           return;
         }
       }
-      debugger
- 
+
       init();
       animate();
     };
 
-    // ——— Keyboard input ———
     function handleKeyDown({ keyCode }) {
-      debugger
       switch (keyCode) {
-        case 37: // A
+        case 37:
           keys.left.pressed = true;
           lastKey = "left";
           break;
-        case 39: // D
+        case 39:
           keys.right.pressed = true;
           lastKey = "right";
           break;
-        case 38: // W
-          if (player.jumpCount < 2) { // Allow jump only if less than 2 jumps
+        case 38:
+          if (player.jumpCount < 2) {
             player.velocity.y -= 10;
             player.jumpCount += 1;
           }
@@ -1289,53 +1401,69 @@ export default function Home() {
       }
     }
 
-    // ——— Touch controls wired to your existing vars ———
     const leftBtn = document.getElementById("left-btn");
     const rightBtn = document.getElementById("right-btn");
     const jumpBtn = document.getElementById("jump-btn");
 
-    leftBtn.addEventListener("touchstart", () => {
+    const handleLeftStart = (event) => {
+      event.preventDefault();
       keys.left.pressed = true;
       lastKey = "left";
-    });
-    leftBtn.addEventListener("touchend", () => {
+    };
+    const handleLeftEnd = () => {
       keys.left.pressed = false;
-    });
-    rightBtn.addEventListener("touchstart", () => {
+    };
+    const handleRightStart = (event) => {
+      event.preventDefault();
       keys.right.pressed = true;
       lastKey = "right";
-    });
-    rightBtn.addEventListener("touchend", () => {
+    };
+    const handleRightEnd = () => {
       keys.right.pressed = false;
-    });
-    jumpBtn.addEventListener("touchstart", () => {
-      if (player.jumpCount < 2) { // Allow jump only if less than 2 jumps
+    };
+    const handleJumpStart = (event) => {
+      event.preventDefault();
+      if (player && player.jumpCount < 2) {
         player.velocity.y -= 10;
         player.jumpCount += 1;
       }
+    };
+
+    leftBtn?.addEventListener("touchstart", handleLeftStart, {
+      passive: false,
+    });
+    leftBtn?.addEventListener("touchend", handleLeftEnd);
+    leftBtn?.addEventListener("touchcancel", handleLeftEnd);
+    rightBtn?.addEventListener("touchstart", handleRightStart, {
+      passive: false,
+    });
+    rightBtn?.addEventListener("touchend", handleRightEnd);
+    rightBtn?.addEventListener("touchcancel", handleRightEnd);
+    jumpBtn?.addEventListener("touchstart", handleJumpStart, {
+      passive: false,
     });
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
 
-
     const countdownInterval = setInterval(() => {
+      if (gameFinishedRef.current) return;
       setCountdown((prev) => {
         const next = Math.max(prev - 1, 0);
         setTimeRemaining(next);
         return next;
-      })
+      });
     }, 1000);
-    // ——— Cleanup ———
     return () => {
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      leftBtn.removeEventListener("touchstart", () => { });
-      leftBtn.removeEventListener("touchend", () => { });
-      rightBtn.removeEventListener("touchstart", () => { });
-      rightBtn.removeEventListener("touchend", () => { });
-      jumpBtn.removeEventListener("touchstart", () => { });
-      jumpBtn.removeEventListener("touchend", () => { });
+      leftBtn?.removeEventListener("touchstart", handleLeftStart);
+      leftBtn?.removeEventListener("touchend", handleLeftEnd);
+      leftBtn?.removeEventListener("touchcancel", handleLeftEnd);
+      rightBtn?.removeEventListener("touchstart", handleRightStart);
+      rightBtn?.removeEventListener("touchend", handleRightEnd);
+      rightBtn?.removeEventListener("touchcancel", handleRightEnd);
+      jumpBtn?.removeEventListener("touchstart", handleJumpStart);
       clearInterval(countdownInterval);
     };
   }, []);
@@ -1352,9 +1480,11 @@ export default function Home() {
           position: "relative",
         }}
       >
-        <canvas ref={canvasRef} style={{ display: "block", margin: 0, position: "relative" }}></canvas>
+        <canvas
+          ref={canvasRef}
+          style={{ display: "block", margin: 0, position: "relative" }}
+        ></canvas>
 
-        {/* only‐mobile touch controls */}
         <div
           className="mobile-only"
           style={{
@@ -1452,11 +1582,9 @@ export default function Home() {
         </div>
 
         <style jsx>{`
-          /* hide by default */
           .mobile-only {
             display: none !important;
           }
-          /* show when viewport ≤768px OR on coarse‐pointer devices */
           @media (max-width: 768px), (pointer: coarse) {
             .mobile-only {
               display: flex !important;
